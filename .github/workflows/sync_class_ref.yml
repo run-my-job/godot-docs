@@ -1,7 +1,7 @@
 name: Sync Class Reference
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: null
   # Scheduled updates only run on the default/master branch.
   # Other branches need to be run manually (usually after a new release for that branch).
   schedule:
@@ -18,9 +18,10 @@ jobs:
   build:
     # Don't run scheduled runs on forks unless the CI_SYNC_CLASS_REF_CRON variable is set to 'true'.
     # Manual runs can still be triggered as normal.
-    if: ${{ github.repository_owner == 'godotengine' || github.event_name != 'schedule' || vars.CI_SYNC_CLASS_REF_CRON == 'true' }}
+    if: ${{ github.repository_owner == 'godotengine' || github.event_name != 
+      'schedule' || vars.CI_SYNC_CLASS_REF_CRON == 'true' }}
     name: Update class reference files based on the engine revision
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     timeout-minutes: 10
     env:
       engine_rev: 'master'
@@ -61,7 +62,8 @@ jobs:
       - name: Submit a pull-request
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: 'classref: Sync with current ${{ env.engine_rev }} branch (${{ steps.engine.outputs.rev_hash_short }})'
+          commit-message: 'classref: Sync with current ${{ env.engine_rev }} branch
+            (${{ steps.engine.outputs.rev_hash_short }})'
           branch: 'classref/sync-${{ steps.engine.outputs.rev_hash_short }}'
           add-paths: './classes'
           delete-branch: true
@@ -71,6 +73,8 @@ jobs:
           committer: 'Godot Organization <noreply@godotengine.org>'
 
           # Configure the pull-request.
-          title: 'classref: Sync with current ${{ env.engine_rev }} branch (${{ steps.engine.outputs.rev_hash_short }})'
-          body: 'Update Godot API online class reference to match the engine at https://github.com/godotengine/godot/commit/${{ steps.engine.outputs.rev_hash }} (`${{ env.engine_rev }}`).'
+          title: 'classref: Sync with current ${{ env.engine_rev }} branch (${{ steps.engine.outputs.rev_hash_short
+            }})'
+          body: 'Update Godot API online class reference to match the engine at https://github.com/godotengine/godot/commit/${{
+            steps.engine.outputs.rev_hash }} (`${{ env.engine_rev }}`).'
           labels: 'area:class reference,bug,enhancement'
